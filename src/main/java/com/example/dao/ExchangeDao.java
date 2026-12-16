@@ -3,6 +3,7 @@ package com.example.dao;
 import com.example.config.DbConfig;
 import com.example.model.Currency;
 import com.example.model.Exchange;
+import com.example.service.CurrencyPairResolver;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -11,9 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ExchangeDao {
-    private static final int CURRENCY_CODE_LENGTH = 3;
-
-    private CurrencyDao currencyDao = new CurrencyDao();
+    private CurrencyPairResolver currencyPairResolver = new CurrencyPairResolver(new CurrencyDao());
     private ObjectMapper objectMapper = new ObjectMapper();
 
     static {
@@ -131,8 +130,8 @@ public class ExchangeDao {
     }
 
     private String getByPair(String pairCode) throws JsonProcessingException {
-        Currency base = objectMapper.readValue(currencyDao.getCurrency(pairCode.substring(0, CURRENCY_CODE_LENGTH)), Currency.class);
-        Currency target = objectMapper.readValue(currencyDao.getCurrency(pairCode.substring(CURRENCY_CODE_LENGTH)), Currency.class);
+        Currency base = currencyPairResolver.resolveBase(pairCode);
+        Currency target = currencyPairResolver.resolveTarget(pairCode);
 
         String sql = buildByPairSql();
 
@@ -182,8 +181,8 @@ public class ExchangeDao {
     }
     public void update(String pairCode, double rate) throws JsonProcessingException {
         String sql = "UPDATE exchange_rates SET rate = ? WHERE basecurrencyid = ? AND targetcurrencyid = ?";
-        int base = objectMapper.readValue(currencyDao.getCurrency(pairCode.substring(0, CURRENCY_CODE_LENGTH)), Currency.class).getId();
-        int target = objectMapper.readValue(currencyDao.getCurrency(pairCode.substring(CURRENCY_CODE_LENGTH)), Currency.class).getId();
+        int base = currencyPairResolver.resolveBaseId(pairCode);
+        int target = currencyPairResolver.resolveTargetId(pairCode);
 
         if(!existsPair(base, target))
             throw new AssertionError();
