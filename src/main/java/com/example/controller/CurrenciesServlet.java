@@ -27,21 +27,21 @@ public class CurrenciesServlet extends HttpServlet {
         String sign = req.getParameter("sign");
 
         if(checkUtils.isAnyParameterMissing(code, name, sign)) {
-            checkUtils.sendErrorResponse(resp, 400, "Отсутствует нужное поле формы");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_BAD_REQUEST, "Отсутствует нужное поле формы");
             return;
         }
 
         if(!currencyDao.getCurrency(code).isEmpty()) {
-            checkUtils.sendErrorResponse(resp, 409, "Валюта с таким кодом уже существует");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_CONFLICT, "Валюта с таким кодом уже существует");
             return;
         }
 
         try {
             currencyDao.save(code, name, sign);
-            resp.setStatus(201);
+            resp.setStatus(HttpServletResponse.SC_CREATED);
             resp.getWriter().write("OK");
         } catch (Exception e) {
-            checkUtils.sendErrorResponse(resp, 500, "Проблема с базой данных");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Проблема с базой данных");
         }
     }
 
@@ -55,7 +55,7 @@ public class CurrenciesServlet extends HttpServlet {
         try {
             resp.getWriter().write(json);
         } catch (IOException e) {
-            checkUtils.sendErrorResponse(resp, 500, "Проблема с записью json'а");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Проблема с записью json'а");
         }
     }
 }

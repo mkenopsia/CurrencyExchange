@@ -10,6 +10,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ExchangeDao {
+    private static final String DB_URL = "jdbc:postgresql://localhost:5432/currency";
+    private static final String DB_USER = "postgres";
+    private static final String DB_PASSWORD = "123123";
+    private static final int CURRENCY_CODE_LENGTH = 3;
+
     private CurrencyDao currencyDao = new CurrencyDao();
     private ObjectMapper objectMapper = new ObjectMapper();
 
@@ -22,7 +27,7 @@ public class ExchangeDao {
     }
 
     private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection("jdbc:postgresql://localhost:5432/currency", "postgres", "123123");
+        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
     }
 
     public void save(Exchange exchange) {
@@ -110,8 +115,8 @@ public class ExchangeDao {
                     "    currencies c2 ON er.targetcurrencyid = c2.id;";
         }
         else {
-            base = objectMapper.readValue(currencyDao.getCurrency(name.substring(0, 3)), Currency.class);
-            target = objectMapper.readValue(currencyDao.getCurrency(name.substring(3)), Currency.class);
+            base = objectMapper.readValue(currencyDao.getCurrency(name.substring(0, CURRENCY_CODE_LENGTH)), Currency.class);
+            target = objectMapper.readValue(currencyDao.getCurrency(name.substring(CURRENCY_CODE_LENGTH)), Currency.class);
 
             sql = "SELECT " +
                     "    er.id, " +
@@ -179,8 +184,8 @@ public class ExchangeDao {
 
     public void update(String name, double rate) throws JsonProcessingException {
         String sql = "UPDATE exchange_rates SET rate = ? WHERE basecurrencyid = ? AND targetcurrencyid = ?";
-        int base = objectMapper.readValue(currencyDao.getCurrency(name.substring(0,3)), Currency.class).getId();
-        int target = objectMapper.readValue(currencyDao.getCurrency(name.substring(3)), Currency.class).getId();
+        int base = objectMapper.readValue(currencyDao.getCurrency(name.substring(0, CURRENCY_CODE_LENGTH)), Currency.class).getId();
+        int target = objectMapper.readValue(currencyDao.getCurrency(name.substring(CURRENCY_CODE_LENGTH)), Currency.class).getId();
 
         if(!existsPair(base, target))
             throw new AssertionError();

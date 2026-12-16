@@ -14,6 +14,8 @@ import java.io.IOException;
 
 @WebServlet("/exchangeRate/*")
 public class ExchangeServlet extends HttpServlet {
+    private static final int PAIR_PATH_LENGTH = 7; // "/" + два кода валют по 3 символа
+
     private ObjectMapper objectMapper = new ObjectMapper();
     private CurrencyDao currencyDao = new CurrencyDao();
     private ExchangeDao exchangeDao = new ExchangeDao();
@@ -26,24 +28,24 @@ public class ExchangeServlet extends HttpServlet {
 
         String name = extractCurrencyPair(req);
         if (name == null) {
-            checkUtils.sendErrorResponse(resp, 400, "Коды валют пары отсутствуют в адресе");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_BAD_REQUEST, "Коды валют пары отсутствуют в адресе");
             return;
         }
 
         String json = exchangeDao.getExchange(name);
         if(json.isEmpty()) {
-            checkUtils.sendErrorResponse(resp, 404, "Обменный курс для пары не найден");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_NOT_FOUND, "Обменный курс для пары не найден");
             return;
         }
 
-        resp.setStatus(200);
+        resp.setStatus(HttpServletResponse.SC_OK);
         resp.getWriter().write(json);
     }
     @Override
     protected void doPatch(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String rateParam = req.getParameter("rate");
         if(rateParam == null || rateParam.isEmpty()) {
-            checkUtils.sendErrorResponse(resp, 400, "Отсутствует нужное поле формы");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_BAD_REQUEST, "Отсутствует нужное поле формы");
             return;
         }
 
@@ -52,16 +54,16 @@ public class ExchangeServlet extends HttpServlet {
 
         try {
             exchangeDao.update(name, rate);
-            resp.setStatus(200);
+            resp.setStatus(HttpServletResponse.SC_OK);
             resp.getWriter().write("OK");
         } catch (AssertionError e) {
-            checkUtils.sendErrorResponse(resp, 404, "Валютная пара отсутствует в базе данных");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_NOT_FOUND, "Валютная пара отсутствует в базе данных");
         }
     }
 
     private String extractCurrencyPair(HttpServletRequest req) {
         String pathInfo = req.getPathInfo();
-        if (pathInfo != null && pathInfo.length() == 7 ) {
+        if (pathInfo != null && pathInfo.length() == PAIR_PATH_LENGTH ) {
             return pathInfo.substring(1).toUpperCase();
         }
         return null;

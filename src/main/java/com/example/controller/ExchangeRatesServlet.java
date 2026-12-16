@@ -29,7 +29,7 @@ public class ExchangeRatesServlet extends HttpServlet {
         String rateParam = req.getParameter("rate");
 
         if(checkUtils.isAnyParameterMissing(base, target, rateParam)) {
-            checkUtils.sendErrorResponse(resp, 400, "Отсутствует нужное поле формы");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_BAD_REQUEST, "Отсутствует нужное поле формы");
             return;
         }
 
@@ -38,7 +38,7 @@ public class ExchangeRatesServlet extends HttpServlet {
         String targetJSON = currencyDao.getCurrency(target);
 
         if(baseJSON.isEmpty() || targetJSON.isEmpty()) {
-            checkUtils.sendErrorResponse(resp, 404, "Одна (или обе) валюта из валютной пары не существует в БД");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_NOT_FOUND, "Одна (или обе) валюта из валютной пары не существует в БД");
             return;
         }
 
@@ -50,16 +50,16 @@ public class ExchangeRatesServlet extends HttpServlet {
         exchange.setRate(rate);
 
         if(exchangeDao.existsPair(baseId, targetId)) {
-            checkUtils.sendErrorResponse(resp, 409, "Валютная пара с таким кодом уже существует");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_CONFLICT, "Валютная пара с таким кодом уже существует");
             return;
         }
 
         try {
             exchangeDao.save(exchange);
-            resp.setStatus(201);
+            resp.setStatus(HttpServletResponse.SC_CREATED);
             resp.getWriter().write("OK");
         } catch (RuntimeException e) {
-            checkUtils.sendErrorResponse(resp, 500, "Ошибка при подключении к БД");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Ошибка при подключении к БД");
 
         }
     }
@@ -73,12 +73,12 @@ public class ExchangeRatesServlet extends HttpServlet {
         try {
             json = exchangeDao.getExchange("");
         } catch (RuntimeException e) {
-            checkUtils.sendErrorResponse(resp, 500, "Ошибка при подключении к БД");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Ошибка при подключении к БД");
             return;
         }
 
         try {
-            resp.setStatus(200);
+            resp.setStatus(HttpServletResponse.SC_OK);
             resp.getWriter().write(json);
         } catch (IOException e) {
             throw new RuntimeException("Error writing response", e);
