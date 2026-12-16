@@ -16,6 +16,8 @@ import java.io.IOException;
 
 @WebServlet("/exchange")
 public class EvaulateExchangeServlet extends HttpServlet {
+    private static final String BASE_CURRENCY = "USD";
+
     private ObjectMapper objectMapper = new ObjectMapper();
     private CurrencyDao currencyDao = new CurrencyDao();
     private ExchangeDao exchangeDao = new ExchangeDao();
@@ -36,7 +38,7 @@ public class EvaulateExchangeServlet extends HttpServlet {
             baseCurrency = objectMapper.readValue(currencyDao.getCurrency(base), Currency.class);
             targetCurrency = objectMapper.readValue(currencyDao.getCurrency(target), Currency.class);
         } catch (JsonParseException e) {
-            checkUtils.sendErrorResponse(resp, 400, "Одной из валют нет в базе данных");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_BAD_REQUEST, "Одной из валют нет в базе данных");
             return;
         }
 
@@ -57,8 +59,8 @@ public class EvaulateExchangeServlet extends HttpServlet {
             convertedAmount = (amount / exchangeResult.getRate());
         }
         else {
-            double baseToUSD = (getExchangeRate(base + "USD"));
-            double USDToTarget = getExchangeRate("USD" + target);
+            double baseToUSD = (getExchangeRate(base + BASE_CURRENCY));
+            double USDToTarget = getExchangeRate(BASE_CURRENCY + target);
             double result = baseToUSD * amount;
             rate = result / amount;
             convertedAmount = (result * USDToTarget);
