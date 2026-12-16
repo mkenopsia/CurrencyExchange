@@ -88,92 +88,54 @@ public class ExchangeDao {
     }
 
     public String getExchange(String pairCode) throws JsonProcessingException {
-        String sql;
-        Currency base = new Currency();
-        Currency target = new Currency();
-        if(pairCode.isEmpty()) {
-            sql = "SELECT \n" +
-                    "    er.id,\n" +
-                    "    json_build_object(\n" +
-                    "        'id', c1.id,\n" +
-                    "        'code', c1.code,\n" +
-                    "        'name', c1.fullname,\n" +
-                    "        'sign', c1.sign\n" +
-                    "    ) AS base_currency,\n" +
-                    "    json_build_object(\n" +
-                    "        'id', c2.id,\n" +
-                    "        'code', c2.code,\n" +
-                    "        'name', c2.fullname,\n" +
-                    "        'sign', c2.sign\n" +
-                    "    ) AS target_currency,\n" +
-                    "    er.rate\n" +
-                    "FROM \n" +
-                    "    exchange_rates er\n" +
-                    "JOIN \n" +
-                    "    currencies c1 ON er.basecurrencyid = c1.id\n" +
-                    "JOIN \n" +
-                    "    currencies c2 ON er.targetcurrencyid = c2.id;";
+        if (pairCode.isEmpty()) {
+            return getAll();
         }
-        else {
-            base = objectMapper.readValue(currencyDao.getCurrency(pairCode.substring(0, CURRENCY_CODE_LENGTH)), Currency.class);
-            target = objectMapper.readValue(currencyDao.getCurrency(pairCode.substring(CURRENCY_CODE_LENGTH)), Currency.class);
+        return getByPair(pairCode);
+    }
 
-            sql = "SELECT " +
-                    "    er.id, " +
-                    "    json_build_object(" +
-                    "        'id', c1.id, " +
-                    "        'code', c1.code, " +
-                    "        'name', c1.fullname, " +
-                    "        'sign', c1.sign " +
-                    "    ) AS base_currency, " +
-                    "    json_build_object(" +
-                    "        'id', c2.id, " +
-                    "        'code', c2.code, " +
-                    "        'name', c2.fullname, " +
-                    "        'sign', c2.sign " +
-                    "    ) AS target_currency, " +
-                    "    er.rate " +
-                    "FROM " +
-                    "    exchange_rates er " +
-                    "JOIN " +
-                    "    currencies c1 ON er.basecurrencyid = c1.id " +
-                    "JOIN " +
-                    "    currencies c2 ON er.targetcurrencyid = c2.id " +
-                    "WHERE " +
-                    "    er.basecurrencyid = ? AND er.targetcurrencyid = ?;";
-        }
+    private String getAll() throws JsonProcessingException {
+        String sql = "SELECT \n" +
+                "    er.id,\n" +
+                "    json_build_object(\n" +
+                "        'id', c1.id,\n" +
+                "        'code', c1.code,\n" +
+                "        'name', c1.fullname,\n" +
+                "        'sign', c1.sign\n" +
+                "    ) AS base_currency,\n" +
+                "    json_build_object(\n" +
+                "        'id', c2.id,\n" +
+                "        'code', c2.code,\n" +
+                "        'name', c2.fullname,\n" +
+                "        'sign', c2.sign\n" +
+                "    ) AS target_currency,\n" +
+                "    er.rate\n" +
+                "FROM \n" +
+                "    exchange_rates er\n" +
+                "JOIN \n" +
+                "    currencies c1 ON er.basecurrencyid = c1.id\n" +
+                "JOIN \n" +
+                "    currencies c2 ON er.targetcurrencyid = c2.id;";
 
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            if(!pairCode.isEmpty()) {
-                statement.setInt(1, base.getId());
-                statement.setInt(2, target.getId());
-            }
-
-            ResultSet resultSet = statement.executeQuery();
-            if(!pairCode.isEmpty()) {
-                resultSet.next();
-                Exchange exchange = new Exchange(resultSet.getInt("id"), base, target, resultSet.getDouble("rate"));
-                resultSet.close();
-                return objectMapper.writeValueAsString(exchange);
-            }
             List<Exchange> exchangeList = new ArrayList<>();
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    Exchange exchange = new Exchange();
 
-            while (resultSet.next()) {
-                Exchange exchange = new Exchange();
-                
-                exchange.setId(resultSet.getInt("id"));
-                exchange.setBaseCurrency(objectMapper.readValue(resultSet.getString("base_currency"), Currency.class));
-                exchange.setTargetCurrency(objectMapper.readValue(resultSet.getString("target_currency"), Currency.class));
-                exchange.setRate(resultSet.getDouble("rate"));
-                exchangeList.add(exchange);
+                    exchange.setId(resultSet.getInt("id"));
+                    exchange.setBaseCurrency(objectMapper.readValue(resultSet.getString("base_currency"), Currency.class));
+                    exchange.setTargetCurrency(objectMapper.readValue(resultSet.getString("target_currency"), Currency.class));
+                    exchange.setRate(resultSet.getDouble("rate"));
+                    exchangeList.add(exchange);
+                }
             }
 
-            resultSet.close();
-            if(exchangeList.isEmpty())
+            if (exchangeList.isEmpty())
                 return "";
-            if(exchangeList.size() == 1)
+            if (exchangeList.size() == 1)
                 return objectMapper.writeValueAsString(exchangeList.get(0));
             return objectMapper.writeValueAsString(exchangeList);
 
@@ -182,6 +144,52 @@ public class ExchangeDao {
         }
     }
 
+    private String getByPair(String pairCode) throws JsonProcessingException {
+        Currency base = objectMapper.readValue(currencyDao.getCurrency(pairCode.substring(0, CURRENCY_CODE_LENGTH)), Currency.class);
+        Currency target = objectMapper.readValue(currencyDao.getCurrency(pairCode.substring(CURRENCY_CODE_LENGTH)), Currency.class);
+
+        String sql = "SELECT " +
+                "    er.id, " +
+                "    json_build_object(" +
+                "        'id', c1.id, " +
+                "        'code', c1.code, " +
+                "        'name', c1.fullname, " +
+                "        'sign', c1.sign " +
+                "    ) AS base_currency, " +
+                "    json_build_object(" +
+                "        'id', c2.id, " +
+                "        'code', c2.code, " +
+                "        'name', c2.fullname, " +
+                "        'sign', c2.sign " +
+                "    ) AS target_currency, " +
+                "    er.rate " +
+                "FROM " +
+                "    exchange_rates er " +
+                "JOIN " +
+                "    currencies c1 ON er.basecurrencyid = c1.id " +
+                "JOIN " +
+                "    currencies c2 ON er.targetcurrencyid = c2.id " +
+                "WHERE " +
+                "    er.basecurrencyid = ? AND er.targetcurrencyid = ?;";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, base.getId());
+            statement.setInt(2, target.getId());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    Exchange exchange = new Exchange(resultSet.getInt("id"), base, target, resultSet.getDouble("rate"));
+                    return objectMapper.writeValueAsString(exchange);
+                }
+                return "";
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
     public void update(String pairCode, double rate) throws JsonProcessingException {
         String sql = "UPDATE exchange_rates SET rate = ? WHERE basecurrencyid = ? AND targetcurrencyid = ?";
         int base = objectMapper.readValue(currencyDao.getCurrency(pairCode.substring(0, CURRENCY_CODE_LENGTH)), Currency.class).getId();
