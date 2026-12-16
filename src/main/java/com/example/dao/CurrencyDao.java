@@ -1,7 +1,7 @@
 package com.example.dao;
 
-import com.example.config.DbConfig;
 import com.example.model.Currency;
+import com.example.service.DbConnection;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -13,22 +13,10 @@ import java.util.List;
 public class CurrencyDao {
     private ObjectMapper objectMapper = new ObjectMapper();
 
-    static {
-        try {
-            Class.forName("org.postgresql.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException("Postgres Driver not found");
-        }
-    }
-
-    private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(DbConfig.DB_URL, DbConfig.DB_USER, DbConfig.DB_PASSWORD);
-    }
-
     public void save(String code, String name, String sign) throws IOException {
         String sql = "INSERT INTO currencies (code, fullname, sign) VALUES(?, ?, ?);";
 
-        try (Connection connection = getConnection();
+        try (Connection connection = DbConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)){
 
             statement.setString(1, code);
@@ -52,7 +40,7 @@ public class CurrencyDao {
             query = "SELECT * FROM currencies WHERE code = ?";
         }
 
-        try (Connection connection = getConnection();
+        try (Connection connection = DbConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(query)) {
 
             if (!code.isEmpty()) {
@@ -87,7 +75,7 @@ public class CurrencyDao {
 
     public String getCurrencyById(int id) {
         String sql = "SELECT * FROM currencies where id = ?";
-        try (Connection connection = getConnection();
+        try (Connection connection = DbConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, id);
