@@ -1,11 +1,11 @@
 package com.example.model;
 
 public class ExchangeResult {
-    Currency baseCurrency;
-    Currency targetCurrency;
-    double rate;
-    double amount;
-    double convertedAmount;
+    private Currency baseCurrency;
+    private Currency targetCurrency;
+    private double rate;
+    private double amount;
+    private double convertedAmount;
 
     public ExchangeResult () {}
 
