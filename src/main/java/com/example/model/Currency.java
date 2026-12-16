@@ -25,7 +25,7 @@ public class Currency {
         return "Currency{" +
                 "id=" + id +
                 ", code='" + code + '\'' +
-                ", fullname='" + name + '\'' +
+                ", name='" + name + '\'' +
                 ", sign='" + sign + '\'' +
                 '}';
     }
@@ -50,8 +50,8 @@ public class Currency {
         return name;
     }
 
-    public void setName(String fullname) {
-        this.name = fullname;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getSign() {

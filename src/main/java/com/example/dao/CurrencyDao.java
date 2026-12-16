@@ -45,21 +45,21 @@ public class CurrencyDao {
         }
     }
 
-    public String getCurrency(String name) {
+    public String getCurrency(String code) {
         List<Currency> currencyList = new ArrayList<>();
 
-        String st;
-        if (name.isEmpty()) {
-            st = "SELECT * FROM currencies";
+        String query;
+        if (code.isEmpty()) {
+            query = "SELECT * FROM currencies";
         } else {
-            st = "SELECT * FROM currencies WHERE code = ?";
+            query = "SELECT * FROM currencies WHERE code = ?";
         }
 
         try (Connection connection = getConnection();
-             PreparedStatement statement = connection.prepareStatement(st)) {
+             PreparedStatement statement = connection.prepareStatement(query)) {
 
-            if (!name.isEmpty()) {
-                statement.setString(1, name);
+            if (!code.isEmpty()) {
+                statement.setString(1, code);
             }
 
             try (ResultSet resultSet = statement.executeQuery()) {
