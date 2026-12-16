@@ -4,10 +4,10 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Exchange {
-    int id;
-    Currency baseCurrency;
-    Currency targetCurrency;
-    double rate;
+    private int id;
+    private Currency baseCurrency;
+    private Currency targetCurrency;
+    private double rate;
 
     @JsonCreator
     public Exchange(@JsonProperty("id") int id, @JsonProperty("baseCurrency") Currency base, @JsonProperty("targetCurrency") Currency target, @JsonProperty("rate") double rate) {
