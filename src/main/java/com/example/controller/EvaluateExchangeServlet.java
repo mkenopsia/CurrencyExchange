@@ -47,33 +47,52 @@ public class EvaluateExchangeServlet extends HttpServlet {
         exchangeResult.setTargetCurrency(targetCurrency);
         exchangeResult.setAmount(amount);
 
-        double rate = 0;
-        double convertedAmount = 0;
-
-        if(exchangeDao.existsPair(baseCurrency.getId(), targetCurrency.getId())) {
-            rate = getExchangeRate(base + target);
-            convertedAmount = (exchangeResult.getRate() * exchangeResult.getAmount());
-        }
-        else if (exchangeDao.existsPair(targetCurrency.getId(), baseCurrency.getId())) {
-            rate = getExchangeRate(base + target);
-            convertedAmount = (amount / exchangeResult.getRate());
-        }
-        else {
-            double baseToUSD = (getExchangeRate(base + BASE_CURRENCY));
-            double USDToTarget = getExchangeRate(BASE_CURRENCY + target);
-            double result = baseToUSD * amount;
-            rate = result / amount;
-            convertedAmount = (result * USDToTarget);
-        }
-
-        exchangeResult.setRate(rate);
-        exchangeResult.setConvertedAmount(convertedAmount);
+        calculateRates(exchangeResult, base, target, amount, baseCurrency, targetCurrency);
 
         try {
             resp.getWriter().write(objectMapper.writeValueAsString(exchangeResult));
         } catch (IOException e) {
             throw new RuntimeException("Error writing response", e);
         }
+    }
+
+    private void calculateRates(ExchangeResult result, String base, String target, double amount,
+                                Currency baseCurrency, Currency targetCurrency) throws IOException {
+        if (isDirectPair(baseCurrency, targetCurrency)) {
+            setDirectPairRates(result, base, target);
+        } else if (isReversePair(baseCurrency, targetCurrency)) {
+            setReversePairRates(result, amount);
+        } else {
+            setCrossPairRates(result, base, target, amount);
+        }
+    }
+
+    private boolean isDirectPair(Currency baseCurrency, Currency targetCurrency) {
+        return exchangeDao.existsPair(baseCurrency.getId(), targetCurrency.getId());
+    }
+
+    private boolean isReversePair(Currency baseCurrency, Currency targetCurrency) {
+        return exchangeDao.existsPair(targetCurrency.getId(), baseCurrency.getId());
+    }
+
+    private void setDirectPairRates(ExchangeResult result, String base, String target) throws IOException {
+        double rate = getExchangeRate(base + target);
+        result.setRate(rate);
+        result.setConvertedAmount(result.getRate() * result.getAmount());
+    }
+
+    private void setReversePairRates(ExchangeResult result, double amount) {
+        result.setRate(0);
+        result.setConvertedAmount(amount / result.getRate());
+    }
+
+    private void setCrossPairRates(ExchangeResult result, String base, String target, double amount) throws IOException {
+        double baseToUSD = getExchangeRate(base + BASE_CURRENCY);
+        double usdToTarget = getExchangeRate(BASE_CURRENCY + target);
+        double crossResult = baseToUSD * amount;
+        double rate = crossResult / amount;
+        result.setRate(rate);
+        result.setConvertedAmount(crossResult * usdToTarget);
     }
 
     private double getExchangeRate(String pair) throws IOException {
