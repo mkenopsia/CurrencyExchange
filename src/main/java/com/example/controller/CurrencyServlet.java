@@ -21,22 +21,22 @@ public class CurrencyServlet extends HttpServlet {
 
         String name = req.getPathInfo().substring(1);
         if(name.isEmpty()) {
-            checkUtils.sendErrorResponse(resp, 400, "Код валюты отсутствует в адресе");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_BAD_REQUEST, "Код валюты отсутствует в адресе");
             return;
         }
         String json;
         try {
             json = currencyDao.getCurrency(name);
         } catch (RuntimeException e) {
-            checkUtils.sendErrorResponse(resp, 500, "Проблема с базой данных");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Проблема с базой данных");
             return;
         }
         if(json.isEmpty()) {
-            checkUtils.sendErrorResponse(resp, 404, "Валюта не найдена");
+            checkUtils.sendErrorResponse(resp, HttpServletResponse.SC_NOT_FOUND, "Валюта не найдена");
             return;
         }
 
-        resp.setStatus(200);
+        resp.setStatus(HttpServletResponse.SC_OK);
         resp.getWriter().write(json);
     }
 }
