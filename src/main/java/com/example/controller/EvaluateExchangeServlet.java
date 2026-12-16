@@ -15,7 +15,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @WebServlet("/exchange")
-public class EvaulateExchangeServlet extends HttpServlet {
+public class EvaluateExchangeServlet extends HttpServlet {
     private static final String BASE_CURRENCY = "USD";
 
     private ObjectMapper objectMapper = new ObjectMapper();
