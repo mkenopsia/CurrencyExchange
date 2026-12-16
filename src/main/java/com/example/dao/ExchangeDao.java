@@ -32,16 +32,10 @@ public class ExchangeDao {
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            int id = exchange.getId();
             Currency baseCurrency = exchange.getBaseCurrency();
             Currency targetCurrency = exchange.getTargetCurrency();
             double rate = exchange.getRate();
 
-//            if(baseCurrency == null || targetCurrency == null || rate == 0) {
-//                throw new IllegalArgumentException();
-//            }
-
-//            statement.setInt(1, id);
             statement.setInt(1, baseCurrency.getId());
             statement.setInt(2, targetCurrency.getId());
             statement.setDouble(3, rate);
