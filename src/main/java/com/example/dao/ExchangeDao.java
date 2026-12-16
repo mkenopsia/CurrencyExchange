@@ -52,25 +52,6 @@ public class ExchangeDao {
         }
     }
 
-    public boolean existsById(int id, String table) {
-        String sql;
-        if(table.equals("currencies"))
-            sql = "SELECT COUNT(*) FROM currencies WHERE id = ?";
-        else
-            sql = "SELECT COUNT(*) FROM exchange_rates WHERE id = ?";
-        try (Connection connection = getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, id);
-            ResultSet rs = statement.executeQuery();
-            if (rs.next()) {
-                return rs.getInt(1) > 0;
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return false;
-    }
-
     public boolean existsPair(int base, int target) {
         String sql = "SELECT COUNT(*) FROM exchange_rates WHERE basecurrencyid = ? AND targetcurrencyid = ?";
         try (Connection connection = getConnection();
