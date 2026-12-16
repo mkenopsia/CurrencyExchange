@@ -79,17 +79,17 @@ public class CurrencyDao {
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, id);
-            Currency currency = new Currency();
 
             try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
+                if (resultSet.next()) {
+                    Currency currency = new Currency();
                     currency.setId(resultSet.getInt("id"));
                     currency.setName(resultSet.getString("fullname"));
                     currency.setCode(resultSet.getString("code"));
                     currency.setSign(resultSet.getString("sign"));
+                    return objectMapper.writeValueAsString(currency);
                 }
-
-                return objectMapper.writeValueAsString(currency);
+                return null;
             } catch (JsonProcessingException e) {
                 throw new RuntimeException(e);
             }
