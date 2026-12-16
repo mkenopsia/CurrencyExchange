@@ -1,9 +1,9 @@
 package com.example.dao;
 
-import com.example.config.DbConfig;
 import com.example.model.Currency;
 import com.example.model.Exchange;
 import com.example.service.CurrencyPairResolver;
+import com.example.service.DbConnection;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -15,23 +15,11 @@ public class ExchangeDao {
     private CurrencyPairResolver currencyPairResolver = new CurrencyPairResolver(new CurrencyDao());
     private ObjectMapper objectMapper = new ObjectMapper();
 
-    static {
-        try {
-            Class.forName("org.postgresql.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException("Postgres Driver not found");
-        }
-    }
-
-    private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(DbConfig.DB_URL, DbConfig.DB_USER, DbConfig.DB_PASSWORD);
-    }
-
     public void save(Exchange exchange) {
 
         String sql = "INSERT INTO exchange_rates (basecurrencyid, targetcurrencyid, rate) VALUES (?, ?, ?)";
 
-        try (Connection connection = getConnection();
+        try (Connection connection = DbConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             Currency baseCurrency = exchange.getBaseCurrency();
@@ -51,7 +39,7 @@ public class ExchangeDao {
 
     public boolean existsPair(int base, int target) {
         String sql = "SELECT COUNT(*) FROM exchange_rates WHERE basecurrencyid = ? AND targetcurrencyid = ?";
-        try (Connection connection = getConnection();
+        try (Connection connection = DbConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, base);
             statement.setInt(2, target);
@@ -75,7 +63,7 @@ public class ExchangeDao {
     private String getAll() throws JsonProcessingException {
         String sql = buildAllSql();
 
-        try (Connection connection = getConnection();
+        try (Connection connection = DbConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             List<Exchange> exchangeList = new ArrayList<>();
@@ -135,7 +123,7 @@ public class ExchangeDao {
 
         String sql = buildByPairSql();
 
-        try (Connection connection = getConnection();
+        try (Connection connection = DbConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, base.getId());
@@ -187,7 +175,7 @@ public class ExchangeDao {
         if(!existsPair(base, target))
             throw new AssertionError();
 
-        try (Connection connection = getConnection();
+        try (Connection connection = DbConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setDouble(1, rate);
