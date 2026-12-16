@@ -18,13 +18,6 @@ public class Exchange {
     }
 
     public Exchange() {}
-//
-//    public Exchange(int id, Currency baseCurrency, Currency targetCurrency, double rate) {
-//        this.id = id;
-//        this.baseCurrency = baseCurrency;
-//        this.targetCurrency = targetCurrency;
-//        this.rate = rate;
-//    }
 
     public int getId() {
         return id;
