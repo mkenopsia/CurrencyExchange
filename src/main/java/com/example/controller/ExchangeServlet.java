@@ -14,10 +14,10 @@ import java.io.IOException;
 
 @WebServlet("/exchangeRate/*")
 public class ExchangeServlet extends HttpServlet {
-    ObjectMapper objectMapper = new ObjectMapper();
-    CurrencyDao currencyDao = new CurrencyDao();
-    ExchangeDao exchangeDao = new ExchangeDao();
-    CheckUtils checkUtils = new CheckUtils();
+    private ObjectMapper objectMapper = new ObjectMapper();
+    private CurrencyDao currencyDao = new CurrencyDao();
+    private ExchangeDao exchangeDao = new ExchangeDao();
+    private CheckUtils checkUtils = new CheckUtils();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
