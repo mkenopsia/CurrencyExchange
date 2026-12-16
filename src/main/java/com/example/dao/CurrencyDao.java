@@ -1,5 +1,6 @@
 package com.example.dao;
 
+import com.example.config.DbConfig;
 import com.example.model.Currency;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,10 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CurrencyDao {
-    private static final String DB_URL = "jdbc:postgresql://localhost:5432/currency";
-    private static final String DB_USER = "postgres";
-    private static final String DB_PASSWORD = "123123";
-
     private ObjectMapper objectMapper = new ObjectMapper();
 
     static {
@@ -25,7 +22,7 @@ public class CurrencyDao {
     }
 
     private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        return DriverManager.getConnection(DbConfig.DB_URL, DbConfig.DB_USER, DbConfig.DB_PASSWORD);
     }
 
     public void save(String code, String name, String sign) throws IOException {

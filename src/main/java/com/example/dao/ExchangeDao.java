@@ -1,5 +1,6 @@
 package com.example.dao;
 
+import com.example.config.DbConfig;
 import com.example.model.Currency;
 import com.example.model.Exchange;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -10,9 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ExchangeDao {
-    private static final String DB_URL = "jdbc:postgresql://localhost:5432/currency";
-    private static final String DB_USER = "postgres";
-    private static final String DB_PASSWORD = "123123";
     private static final int CURRENCY_CODE_LENGTH = 3;
 
     private CurrencyDao currencyDao = new CurrencyDao();
@@ -27,7 +25,7 @@ public class ExchangeDao {
     }
 
     private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        return DriverManager.getConnection(DbConfig.DB_URL, DbConfig.DB_USER, DbConfig.DB_PASSWORD);
     }
 
     public void save(Exchange exchange) {
